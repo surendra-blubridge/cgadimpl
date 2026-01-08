@@ -18,6 +18,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CUDA_STANDARD 17)
 set(CMAKE_CUDA_STANDARD_REQUIRED ON)
 set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -std=c++20")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -I/usr/local/cuda-13.0/include")
 
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
@@ -55,6 +56,7 @@ add_library(cgadimpl::cgadimpl ALIAS cgadimpl)
 # target_compile_definitions(cgadimpl PUBLIC WITH_CUDA)
 # target_include_directories(cgadimpl PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
 target_include_directories(cgadimpl PRIVATE /usr/local/cuda/include)
+target_include_directories(cgadimpl BEFORE PRIVATE ${CUDAToolkit_INCLUDE_DIRS})
 # target_link_libraries(cgadimpl PUBLIC OwnTensor::tensor dl)
 target_compile_definitions(cgadimpl PUBLIC WITH_CUDA)
 
@@ -81,11 +83,12 @@ target_include_directories(cgadimpl PUBLIC
 )
 
 # Prevent -isystem /usr/include which breaks header search order (fixes stdlib.h error)
-set_target_properties(cgadimpl PROPERTIES NO_SYSTEM_FROM_IMPORTED ON)
+# set_target_properties(cgadimpl PROPERTIES NO_SYSTEM_FROM_IMPORTED ON)
 
 target_link_libraries(cgadimpl PUBLIC 
     OwnTensor::tensor 
     dl
+    CUDA::cudart
     
     # Nova libraries (higher level first)
     MlirCompiler::NovaCompilerAPI
